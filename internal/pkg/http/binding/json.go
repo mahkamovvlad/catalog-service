@@ -21,5 +21,9 @@ func (jsonBinding) Bind(req *http.Request, obj any) error {
 		return &bindingError{msg: err.Error()}
 	}
 
-	return validate(obj)
+	if err := validate(obj); err != nil {
+		return &bindingError{msg: err.Error()}
+	}
+
+	return nil
 }
