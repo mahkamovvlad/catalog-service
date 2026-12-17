@@ -21,5 +21,9 @@ func (queryBinding) Bind(req *http.Request, obj any) error {
 	if err := formDecoder.Decode(obj, values); err != nil {
 		return err
 	}
-	return validate(obj)
+	if err := validate(obj); err != nil {
+		return &bindingError{msg: err.Error()}
+	}
+
+	return nil
 }
