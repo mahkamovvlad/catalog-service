@@ -27,7 +27,7 @@ type Builder struct {
 	connPostgres *rcpostgres.Client
 	categoryRepo repository.Category
 	productRepo  repository.Product
-	proccesors   []processor.Processor
+	processors   []processor.Processor
 }
 
 func NewBuilder(cCtx *cli.Context) *Builder {
@@ -40,7 +40,7 @@ func NewBuilder(cCtx *cli.Context) *Builder {
 func (b *Builder) BuildConfig() {
 	b.exec(func(b *Builder) {
 		b.buildConfig()
-	}, b.cCtx)
+	})
 }
 
 func (b *Builder) Run() {
@@ -52,7 +52,7 @@ func (b *Builder) Run() {
 
 	defer log.Info().Msg("Application completed")
 
-	for _, proc := range b.proccesors {
+	for _, proc := range b.processors {
 		proc.StartAsync(b.ctx, &b.wg)
 	}
 
@@ -80,7 +80,7 @@ func (b *Builder) BuildRepoConnMigrator() {
 	}
 
 	b.exec(func(b *Builder) {
-		b.proccesors = append(b.proccesors, pprocessor.NewMigrator(b.connPostgres))
+		b.processors = append(b.processors, pprocessor.NewMigrator(b.connPostgres))
 	})
 }
 
@@ -114,6 +114,10 @@ func (b *Builder) buildConfig() {
 }
 
 func (b *Builder) exec(cb func(b *Builder), requiredArgs ...any) {
+	if b.err != nil {
+		return
+	}
+
 	for i, requiredArg := range requiredArgs {
 		rv := reflect.ValueOf(requiredArg)
 		if !rv.IsValid() {
