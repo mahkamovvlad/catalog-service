@@ -38,7 +38,8 @@ func WatchForShutdown(ctx context.Context, wg *sync.WaitGroup, closer io.Closer)
 	go func() {
 		defer wg.Done()
 		<-ctx.Done()
-		closer.Close()
+
+		_ = closer.Close()
 	}()
 }
 
